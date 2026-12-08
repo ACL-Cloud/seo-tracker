@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ data.title }} · {{ site.domain }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">seo-tracker</div>
+  <form class="site" method="get" onsubmit="location='/s/'+this.s.value+'/{{ view }}';return false">
+    <select name="s" onchange="this.form.onsubmit()">
+      {% for s in sites %}<option {% if s == site.domain %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </form>
+  <nav>
+    {% for key, label in nav %}<a href="/s/{{ site.domain }}/{{ key }}" {% if key == view %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="meta">GSC data to {{ latest or "-" }}</div>
+</header>
+<main>
+  <div class="head">
+    <h1>{{ data.title }}</h1>
+    <form class="filters" method="get">
+      {% if view in ("overview", "cannibal", "opps") %}
+      <label>Days <select name="days">{% for d in (7, 28, 90, 180, 365, 480) %}<option {% if (q.days or '28')|string == d|string %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+      <label>Country <input name="country" value="{{ q.country or '' }}" placeholder="all / fra / usa" size="8"></label>
+      <button>Apply</button>
+      {% endif %}
+      <a class="btn" href="?{{ qs }}&format=json">JSON</a>
+    </form>
+  </div>
+  {% if data.note %}<p class="note">{{ data.note }}</p>{% endif %}
+
+  {% if data.kpis %}
+  <div class="kpis">
+    {% for label, cur, prev, kind in data.kpis %}
+    <div class="kpi"><span class="label">{{ label }}</span>
+      <span class="value">{% if cur is none %}-{% elif kind == 'pct' %}{{ '%.2f'|format(cur * 100) }}%{% elif kind == 'pos' %}{{ '%.1f'|format(cur) }}{% else %}{{ '{:,}'.format(cur) }}{% endif %}</span>
+      <span class="prev">before: {% if prev is none %}-{% elif kind == 'pct' %}{{ '%.2f'|format(prev * 100) }}%{% elif kind == 'pos' %}{{ '%.1f'|format(prev) }}{% else %}{{ '{:,}'.format(prev) }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if data.form == "keyword" %}
+  <form class="add" method="post" action="/s/{{ site.domain }}/keywords">
+    <input name="keyword" placeholder="keyword" required>
+    <input name="country" placeholder="countries: fra,usa or all" value="all">
+    <input name="tags" placeholder="tags">
+    <button>Track keyword</button>
+  </form>
+  {% elif data.form == "competitor" %}
+  <form class="add" method="post" action="/s/{{ site.domain }}/competitors">
+    <input name="competitor" placeholder="competitor.com" required>
+    <input name="label" placeholder="label">
+    <button>Add competitor</button>
+  </form>
+  {% endif %}
+
+  {% for t in data.tables %}
+  {% set ti = loop.index0 %}
+  <section>
+    <div class="thead"><h2>{{ t.name }} <span class="count">{{ t.rows|length }}</span></h2>
+      <a class="btn" href="?{{ qs }}&format=csv&t={{ ti }}">CSV</a></div>
+    {% if t.rows %}
+    <div class="scroll"><table>
+      <thead><tr>{% for k, label, kind in t.cols %}<th class="{{ kind }}">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in t.rows[:1000] %}<tr>
+        {% for k, label, kind in t.cols %}{% set v = r[k] %}
+        <td class="{{ kind }}">{% if v is none or v == '' %}<span class="dim">-</span>
+          {% elif kind == 'pct' %}{{ '%.1f'|format(v * 100) }}%
+          {% elif kind == 'pos' %}{{ '%.1f'|format(v) }}
+          {% elif kind == 'delta' %}{% if v < -0.05 %}<span class="up">{{ '%.1f'|format(-v) }} up</span>{% elif v > 0.05 %}<span class="down">{{ '%.1f'|format(v) }} down</span>{% else %}={% endif %}
+          {% elif kind == 'n' %}{% if v is number %}{{ '{:,}'.format(v|round(1) if v is float else v) }}{% else %}{{ v }}{% endif %}
+          {% elif kind == 'url' %}<a href="{{ v }}" rel="noreferrer noopener" target="_blank">{{ v|replace('https://', '') }}</a>
+          {% elif kind == 'domain' %}<a href="https://{{ v }}/" rel="noreferrer noopener nofollow" target="_blank">{{ v }}</a>
+          {% elif kind == 'comp' %}<a href="?domain={{ v }}">{{ v }}</a>
+          {% elif kind == 'code' %}<a href="?code={{ v }}">{{ v }}</a>
+          {% elif v is sameas true %}yes{% elif v is sameas false %}<span class="dim">no</span>
+          {% else %}{{ v }}{% endif %}</td>
+        {% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% if t.rows|length > 1000 %}<p class="note">Showing 1,000 of {{ t.rows|length }} rows; the CSV has all of them.</p>{% endif %}
+    {% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+  </section>
+  {% endfor %}
+</main>
+<footer>seo-tracker {{ version }}</footer>
+</body>
+</html>

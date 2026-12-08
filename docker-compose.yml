@@ -1,0 +1,18 @@
+services:
+  seo-tracker:
+    build: .
+    image: seo-tracker:latest
+    container_name: seo-tracker
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:${SEO_PORT:-8470}:8000"   # localhost only: reach it through an SSH tunnel
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seo-tracker"
+version = "0.1.0"
+description = "Self-hosted SEO tracking: Search Console sync, rank tracking, cannibalization, opportunities, site audit, Core Web Vitals, SERP competitors and Common Crawl backlinks."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "ACLClouds" }]
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn==0.34.0",
+  "jinja2==3.1.5",
+  "httpx==0.28.1",
+  "PyJWT[crypto]==2.10.1",
+  "APScheduler==3.11.0",
+  "python-multipart==0.0.20",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4"]
+
+[project.scripts]
+seo-tracker = "seo_tracker.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["seo_tracker*"]
+
+[tool.setuptools.package-data]
+seo_tracker = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

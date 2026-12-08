@@ -1,0 +1,49 @@
+{
+ "sites": [
+  {
+   "domain": "example.com",
+   "gsc_property": "sc-domain:example.com",
+   "base_url": "https://example.com/",
+   "sitemap_url": "https://example.com/sitemap.xml",
+   "keywords": [
+    {
+     "keyword": "cheap vps hosting",
+     "countries": [
+      "usa",
+      "gbr",
+      "all"
+     ],
+     "tags": "vps"
+    },
+    {
+     "keyword": "discord bot hosting",
+     "countries": [
+      "usa",
+      "all"
+     ],
+     "tags": "bots"
+    },
+    {
+     "keyword": "minecraft server hosting",
+     "countries": [
+      "usa",
+      "gbr",
+      "all"
+     ],
+     "tags": "games"
+    }
+   ],
+   "competitors": [
+    "competitor-one.com",
+    "competitor-two.com"
+   ],
+   "psi_urls": [
+    "https://example.com/",
+    "https://example.com/pricing"
+   ],
+   "brand_terms": [
+    "example"
+   ]
+  }
+ ]
+}
